@@ -105,14 +105,14 @@ class AIInsights
         self::$baseUrl = config('ai-insights.ai_base_url');
         self::$chatPath = config('ai-insights.ai_chat_path');
         self::$imagePath = config('ai-insights.ai_image_path');
-        self::$apiKey = config('ai-insights.api_key');
-        self::$organization = config('ai-insights.organization');
-        self::$project = config('ai-insights.project');
-        self::$chatModel = config('ai-insights.chat_model');
-        self::$imageModel = config('ai-insights.image_model');
-        self::$maxTokens = config('ai-insights.max_tokens');
-        self::$temperature = config('ai-insights.temperature');
-        self::$imageSize = config('ai-insights.image_size');
+        self::$apiKey = config('ai-insights.ai_api_key');
+        self::$organization = config('ai-insights.ai_organization');
+        self::$project = config('ai-insights.ai_project');
+        self::$chatModel = config('ai-insights.ai_chat_model');
+        self::$imageModel = config('ai-insights.ai_image_model');
+        self::$maxTokens = config('ai-insights.ai_max_tokens');
+        self::$temperature = config('ai-insights.ai_temperature');
+        self::$imageSize = config('ai-insights.ai_image_size');
     }
 
     /**
@@ -132,12 +132,12 @@ class AIInsights
 
         // Add organization ID to headers if it's set
         if (self::$organization) {
-            $headers['AI-Organization'] = self::$organization;
+            $headers['OpenAI-Organization'] = self::$organization;
         }
 
         // Add project ID to headers if it's set
         if (self::$project) {
-            $headers['AI-Project'] = self::$project;
+            $headers['OpenAI-Project'] = self::$project;
         }
 
         // Send a POST request to the AI API

@@ -3,7 +3,7 @@ Using AI LLMs to analyze data and receive insights and charts to improve specifi
 
 ## Requirements
 - PHP >=8.1
-- Laravel >= 10
+- Laravel >= 11
 
 ## Get Started
 Install `iazaran/ai-insights` via the [Composer](https://getcomposer.org/) package manager:
@@ -27,13 +27,15 @@ AI_IMAGE_PATH=""
 AI_API_KEY=""
 AI_ORGANIZATION=""
 AI_PROJECT=""
-AI_MODEL=""
+AI_CHAT_MODEL=""
 AI_IMAGE_MODEL=""
 AI_MAX_TOKENS=""
 AI_TEMPERATURE=""
 AI_INSIGHTS_DEFAULT_GOAL=""
 AI_IMAGE_SIZE=""
 ```
+
+OpenAI removed `dall-e-3` from its API on May 12, 2026 and shuts down `gpt-4o-mini` on January 14, 2027. Set `AI_CHAT_MODEL` and `AI_IMAGE_MODEL` to models your provider still offers.
 
 Use the `AIInsightsProcessor` class to analyze your data. As default, it will use your last rows in DB
 
