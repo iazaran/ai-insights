@@ -88,7 +88,7 @@ return [
     | You can change this in your .env file to use different models as needed.
     |
     */
-    'ai_chat_model' => env('AI_CHAT_MODEL', 'gpt-4o-mini'),
+    'ai_chat_model' => env('AI_CHAT_MODEL', 'gpt-6-luna'),
 
     /*
     |--------------------------------------------------------------------------
@@ -99,7 +99,7 @@ return [
     | You can change this in your .env file to use different image models as needed.
     |
     */
-    'ai_image_model' => env('AI_IMAGE_MODEL', 'dall-e-3'),
+    'ai_image_model' => env('AI_IMAGE_MODEL', 'gpt-image-2.6-flare'),
 
     /*
     |--------------------------------------------------------------------------
@@ -112,6 +112,20 @@ return [
     |
     */
     'ai_max_tokens' => env('AI_MAX_TOKENS', 150),
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI Reasoning Effort
+    |--------------------------------------------------------------------------
+    |
+    | Only sent to OpenAI's reasoning models (GPT-5 and later, o-series).
+    | Reasoning counts towards the maximum number of tokens and turns the
+    | temperature off, so it is disabled by default. If your model does not
+    | support "none", or you want it to reason, use another value such as
+    | "low" and raise AI_MAX_TOKENS to a few thousand.
+    |
+    */
+    'ai_reasoning_effort' => env('AI_REASONING_EFFORT', 'none'),
 
     /*
     |--------------------------------------------------------------------------
