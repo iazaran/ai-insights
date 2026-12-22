@@ -18,24 +18,33 @@ Optionally, publish the configuration file
 php artisan vendor:publish --provider="AIInsights\Providers\AIInsightsServiceProvider"
 ```
 
-Set .env configuration. You can get your OpenAI API key [here](https://platform.openai.com/account/api-keys). Others are optional.
+Set .env configuration. You can get your OpenAI API key [here](https://platform.openai.com/account/api-keys). Only the key is required. Add the others only when you want to change them, because an empty value replaces the default.
 
 ```bash
-AI_BASE_URL=""
-AI_CHAT_PATH=""
-AI_IMAGE_PATH=""
 AI_API_KEY=""
-AI_ORGANIZATION=""
-AI_PROJECT=""
-AI_CHAT_MODEL=""
-AI_IMAGE_MODEL=""
-AI_MAX_TOKENS=""
-AI_TEMPERATURE=""
-AI_INSIGHTS_DEFAULT_GOAL=""
-AI_IMAGE_SIZE=""
+
+# Optional, with their defaults
+AI_BASE_URL="https://api.openai.com/v1"
+AI_CHAT_PATH="/chat/completions"
+AI_IMAGE_PATH="/images/generations"
+AI_CHAT_MODEL="gpt-6-luna"
+AI_IMAGE_MODEL="gpt-image-2.6-flare"
+AI_MAX_TOKENS=150
+AI_REASONING_EFFORT="none"
+AI_TEMPERATURE=0.7
+AI_IMAGE_SIZE="1024x1024"
+AI_INSIGHTS_DEFAULT_GOAL="increase sales"
+
+# Optional, not sent by default
+# AI_ORGANIZATION=""
+# AI_PROJECT=""
 ```
 
-OpenAI removed `dall-e-3` from its API on May 12, 2026 and shuts down `gpt-4o-mini` on January 14, 2027. Set `AI_CHAT_MODEL` and `AI_IMAGE_MODEL` to models your provider still offers.
+### OpenAI models
+- OpenAI removed `dall-e-3` on May 12, 2026 and shuts down `gpt-4o-mini` on January 14, 2027. If you published the configuration file or set these models in your .env, change them to the ones above.
+- GPT Image models return the image itself instead of a link. It is in the same `url` field as a data URI, so `<img src="...">` keeps working. It can be several megabytes, so save it as a file rather than in a short database column.
+- Your OpenAI organization may need to be [verified](https://help.openai.com/en/articles/10910291-api-organization-verification) to use GPT Image models, and an image can take up to two minutes.
+- Some models do not support a reasoning effort of `none`. For those, set `AI_REASONING_EFFORT` to a value such as `low`, and `AI_MAX_TOKENS` to a few thousand, because reasoning counts towards it.
 
 Use the `AIInsightsProcessor` class to analyze your data. As default, it will use your last rows in DB
 
@@ -64,7 +73,7 @@ And sample response can be like this, if you are using OpenAI:
     ],
     'charts' => [
         [
-            'url' => 'https://oaidalleapiprodscus.blob.core.windows.net/private/org-123456/user-123456/img-abcdef.png'
+            'url' => 'data:image/png;base64,iVBORw0KGgo...'
         ],
     ]
 ]

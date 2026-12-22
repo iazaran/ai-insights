@@ -92,6 +92,13 @@ class AIInsights
     protected static mixed $imageSize;
 
     /**
+     * The reasoning effort for OpenAI models that support it.
+     *
+     * @var string|null
+     */
+    protected static mixed $reasoningEffort;
+
+    /**
      * AIInsights constructor.
      *
      * Initializes the HTTP client and sets the API key from the configuration.
@@ -113,6 +120,7 @@ class AIInsights
         self::$maxTokens = config('ai-insights.ai_max_tokens');
         self::$temperature = config('ai-insights.ai_temperature');
         self::$imageSize = config('ai-insights.ai_image_size');
+        self::$reasoningEffort = config('ai-insights.ai_reasoning_effort');
     }
 
     /**
@@ -143,7 +151,7 @@ class AIInsights
         // Send a POST request to the AI API
         $chatResponse = self::$client->post(self::$baseUrl . self::$chatPath, [
             'headers' => $headers,
-            'json' => [
+            'json' => array_merge([
                 'model' => self::$chatModel,
                 'messages' => [
                     [
@@ -155,21 +163,18 @@ class AIInsights
                         'content' => $prompts['chat_prompt']
                     ]
                 ],
-                'max_tokens' => self::$maxTokens,
-                'temperature' => self::$temperature,
-            ],
+            ], self::chatOptions()),
         ]);
 
         // Send a POST request to the AI API for image generation
         $imageResponse = self::$client->post(self::$baseUrl . self::$imagePath, [
             'headers' => $headers,
-            'json' => [
+            'json' => array_merge([
                 'model' => self::$imageModel,
                 'prompt' => $prompts['image_prompt'],
                 'n' => 1,
                 'size' => self::$imageSize,
-                'response_format' => 'url',
-            ],
+            ], self::isGptImageModel() ? [] : ['response_format' => 'url']),
         ]);
 
         // Decode the JSON responses
@@ -179,7 +184,71 @@ class AIInsights
         // Combine text insights and image URL
         return [
             'insights' => $chatResponse['choices'],
-            'charts' => $imageResponse['data'],
+            'charts' => self::isGptImageModel() ? self::withUrls($imageResponse) : $imageResponse['data'],
         ];
+    }
+
+    /**
+     * Get the length and sampling options the chat model accepts.
+     *
+     * OpenAI's reasoning models (GPT-5 and later, o-series) reject max_tokens,
+     * and accept a temperature only when reasoning is off. Every other model,
+     * including local ones, gets the options it always got.
+     *
+     * @return array
+     */
+    protected static function chatOptions(): array
+    {
+        // Values set in .env are strings, but the API expects numbers
+        $maxTokens = is_numeric(self::$maxTokens) ? (int) self::$maxTokens : self::$maxTokens;
+        $temperature = is_numeric(self::$temperature) ? (float) self::$temperature : self::$temperature;
+
+        if (!preg_match('/^(gpt-([5-9]|\d{2,})|o\d)/', (string) self::$chatModel)) {
+            return ['max_tokens' => $maxTokens, 'temperature' => $temperature];
+        }
+
+        $options = ['max_completion_tokens' => $maxTokens];
+
+        if (self::$reasoningEffort) {
+            $options['reasoning_effort'] = self::$reasoningEffort;
+        }
+
+        if (self::$reasoningEffort === 'none') {
+            $options['temperature'] = $temperature;
+        }
+
+        return $options;
+    }
+
+    /**
+     * Check if the image model is one of OpenAI's GPT Image models.
+     *
+     * @return bool
+     */
+    protected static function isGptImageModel(): bool
+    {
+        return str_starts_with((string) self::$imageModel, 'gpt-image');
+    }
+
+    /**
+     * Give every image a URL.
+     *
+     * GPT Image models return the image itself instead of a link to it, so it
+     * is exposed as a data URI, which works anywhere an image URL does in HTML.
+     *
+     * @param array $imageResponse The decoded response of the image API.
+     * @return array The images, each with a "url".
+     */
+    protected static function withUrls(array $imageResponse): array
+    {
+        return array_map(function ($image) use ($imageResponse) {
+            if (empty($image['url']) && !empty($image['b64_json'])) {
+                $format = $imageResponse['output_format'] ?? 'png';
+                $image['url'] = "data:image/$format;base64," . $image['b64_json'];
+                unset($image['b64_json']);
+            }
+
+            return $image;
+        }, $imageResponse['data']);
     }
 }
